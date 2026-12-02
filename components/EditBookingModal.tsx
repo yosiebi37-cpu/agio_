@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { FALLBACK_MENUS } from '@/lib/constants';
 import LineLinkPanel from './LineLinkPanel';
+import ReassignBookingCustomerModal from './ReassignBookingCustomerModal';
 import type { Staff, MenuItem, BookingWithStaff } from '@/lib/types';
 
 interface Props {
@@ -38,6 +39,9 @@ export default function EditBookingModal({ open, onClose, booking, staff }: Prop
   const [discountLines, setDiscountLines] = useState<LineItem[]>([]);
   const [type, setType] = useState<'existing' | 'new'>(booking.customer_type);
   const [note, setNote] = useState(booking.note ?? '');
+  // いまつながっているカルテ（お客様）の情報。予約のお名前とカルテのお名前が違うことがあるので表示する
+  const [linkedCustomer, setLinkedCustomer] = useState<{ name: string; hasLine: boolean } | null>(null);
+  const [reassignOpen, setReassignOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +54,17 @@ export default function EditBookingModal({ open, onClose, booking, staff }: Prop
       .then(({ data }) => {
         setMenuItems((data ?? []).length ? (data as MenuItem[]) : FALLBACK_MENUS);
       });
+    if (booking.customer_id) {
+      sb.from('customers')
+        .select('name,line_user_id')
+        .eq('id', booking.customer_id)
+        .maybeSingle()
+        .then(({ data }) => {
+          setLinkedCustomer(data ? { name: data.name as string, hasLine: !!data.line_user_id } : null);
+        });
+    } else {
+      setLinkedCustomer(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -182,6 +197,14 @@ export default function EditBookingModal({ open, onClose, booking, staff }: Prop
           <div className="f-row">
             <label className="f-label">お客様名</label>
             <input className="f-input" type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+            <div style={{ fontSize: 12, color: 'var(--ink-l)', marginTop: 6, lineHeight: 1.7 }}>
+              カルテ：{linkedCustomer ? `${linkedCustomer.name} 様` : booking.customer_id ? '…' : 'つながっていません'}
+              {booking.customer_id && '（ここでお名前を直すと、カルテのお名前も変わります）'}
+              <br />
+              <button type="button" className="btn-sm" style={{ marginTop: 6 }} onClick={() => setReassignOpen(true)}>
+                <i className="ti ti-arrows-exchange"></i>別のお客様のカルテにつなぎ直す
+              </button>
+            </div>
           </div>
           <div className="f-row2">
             <div>
@@ -311,6 +334,20 @@ export default function EditBookingModal({ open, onClose, booking, staff }: Prop
           </button>
         </div>
       </div>
+      {reassignOpen && (
+        <ReassignBookingCustomerModal
+          open={reassignOpen}
+          onClose={() => setReassignOpen(false)}
+          onDone={() => {
+            setReassignOpen(false);
+            onClose();
+            router.refresh();
+          }}
+          booking={booking}
+          currentCustomerName={linkedCustomer?.name ?? null}
+          currentCustomerHasLine={linkedCustomer?.hasLine ?? false}
+        />
+      )}
     </div>
   );
 }
