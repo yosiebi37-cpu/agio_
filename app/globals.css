@@ -272,19 +272,19 @@ TAGS & SHARED
 /* NEW BOOKING MODAL */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(26,22,18,0.55);z-index:100;align-items:center;justify-content:center}
 .modal-bg.open{display:flex}
-.modal{background:var(--cream);border-radius:12px;width:420px;max-width:94vw;position:relative}
-.modal-head{padding:20px 24px 14px;border-bottom:1px solid var(--sand)}
+.modal{background:var(--cream);border-radius:12px;width:420px;max-width:94vw;max-height:92vh;position:relative;display:flex;flex-direction:column}
+.modal-head{padding:20px 24px 14px;border-bottom:1px solid var(--sand);flex-shrink:0}
 .modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
 .mclose{position:absolute;top:16px;right:18px;width:28px;height:28px;border:none;background:none;cursor:pointer;color:var(--ink-l);font-size:18px;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .mclose:hover{background:var(--sand)}
-.modal-body{padding:16px 24px}
+.modal-body{padding:16px 24px;overflow-y:auto;flex:1}
 .f-row{margin-bottom:14px}
 .f-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .f-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-l);margin-bottom:5px;display:block}
 .f-input{width:100%;padding:8px 10px;border:1px solid var(--sand-d);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);outline:none}
 .f-input:focus{border-color:var(--accent)}
 .f-select{width:100%;padding:8px 10px;border:1px solid var(--sand-d);border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);outline:none}
-.modal-foot{padding:12px 24px;border-top:1px solid var(--sand);display:flex;justify-content:flex-end;gap:8px}
+.modal-foot{padding:12px 24px;border-top:1px solid var(--sand);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
 .btn-cancel{padding:8px 16px;border:1px solid var(--sand-d);border-radius:6px;font-size:12px;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--ink-m)}
 .btn-save{padding:8px 18px;border:none;border-radius:6px;font-size:12px;background:var(--accent);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
 .btn-save:disabled{opacity:0.5;cursor:default}
