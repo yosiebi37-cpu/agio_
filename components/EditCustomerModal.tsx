@@ -123,7 +123,7 @@ export default function EditCustomerModal({ open, onClose, customer: c, staff }:
           <div className="modal-title">顧客情報を編集</div>
           <button className="mclose" onClick={onClose}><i className="ti ti-x"></i></button>
         </div>
-        <div className="modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+        <div className="modal-body">
           <div className="f-row f-name-group">
             <label className="f-label f-label-ruby">フリガナ</label>
             <input className="f-input f-input-ruby" type="text" placeholder="ヤマダ ハナコ" value={furigana} onChange={onFuriganaChange} />
