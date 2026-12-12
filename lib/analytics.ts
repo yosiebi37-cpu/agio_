@@ -199,6 +199,8 @@ interface NewCustomerCohort {
   customerIds: string[];
   /** 新規来店より後の日に、もう一度来店しているか */
   returned: boolean;
+  /** 新規来店の次に来店した日（YYYY-MM-DD）。まだ来ていなければ null */
+  secondDate: string | null;
 }
 
 /**
@@ -247,7 +249,9 @@ function collectNewCustomerCohorts(bookings: VisitBookingRow[]): NewCustomerCoho
       ...(firstBooking.customer_id ? [firstBooking.customer_id] : []),
       ...[...ids].filter((id) => id !== firstBooking.customer_id),
     ];
-    return { firstDate, firstBooking, customerIds, returned: [...dates].some((d) => d > firstDate) };
+    const laterDates = [...dates].filter((d) => d > firstDate).sort();
+    const secondDate = laterDates[0] ?? null;
+    return { firstDate, firstBooking, customerIds, returned: secondDate !== null, secondDate };
   });
 }
 
@@ -287,6 +291,12 @@ export interface SourceRepeatRow {
   matureReturned: number;
   /** 初回来店から matureDays 日以上たった新規客だけで見た再来率（0〜1）。対象が 0 人なら null */
   matureRepeatRate: number | null;
+  /** 初回来店から withinDays 日以上たった新規客の数 */
+  withinNewCustomers: number;
+  /** そのうち、初回来店から withinDays 日以内にもう一度来店した人の数 */
+  withinReturned: number;
+  /** 初回来店から withinDays 日以内に再来店した割合（0〜1）。対象が 0 人なら null */
+  withinRepeatRate: number | null;
 }
 
 /** 'YYYY-MM-DD' に日数を足した日付を 'YYYY-MM-DD' で返す */
@@ -301,26 +311,37 @@ const addDays = (dateStr: string, days: number): string => {
  * 来店経路が未入力でも、新規来店の予約がホットペッパー経由なら「ホットペッパー」とみなす。
  * それ以外の未入力は unknownLabel にまとめる。
  * 初回来店から日が浅い人は再来率が低く出るため、matureDays 日以上たった人だけの再来率も一緒に出す。
+ * あわせて「初回から withinDays 日以内に戻ったか」の再来率も出す（業界でよく使われる 90 日以内の物差し）。
+ * こちらは withinDays 日以上たった人だけを対象にする。
  */
 export function computeRepeatRatesBySource(
   bookings: VisitBookingRow[],
   customerSources: Map<string, string | null>,
-  options: { today: string; sourceOrder: string[]; unknownLabel: string; hotpepperLabel: string; matureDays?: number },
+  options: { today: string; sourceOrder: string[]; unknownLabel: string; hotpepperLabel: string; matureDays?: number; withinDays?: number },
 ): SourceRepeatRow[] {
   const matureDays = options.matureDays ?? 60;
   const matureCutoff = addDays(options.today, -matureDays);
-  const map = new Map<string, { newCustomers: number; returned: number; matureNewCustomers: number; matureReturned: number }>();
+  const withinDays = options.withinDays ?? 90;
+  const withinCutoff = addDays(options.today, -withinDays);
+  const map = new Map<string, {
+    newCustomers: number; returned: number; matureNewCustomers: number; matureReturned: number; withinNewCustomers: number; withinReturned: number;
+  }>();
 
   for (const c of collectNewCustomerCohorts(bookings)) {
     const entered = c.customerIds.map((id) => customerSources.get(id)).find((s) => s && s.trim());
     const source = entered?.trim()
       ?? (c.firstBooking.source === 'hotpepper' ? options.hotpepperLabel : options.unknownLabel);
-    const row = map.get(source) ?? { newCustomers: 0, returned: 0, matureNewCustomers: 0, matureReturned: 0 };
+    const row = map.get(source)
+      ?? { newCustomers: 0, returned: 0, matureNewCustomers: 0, matureReturned: 0, withinNewCustomers: 0, withinReturned: 0 };
     row.newCustomers += 1;
     if (c.returned) row.returned += 1;
     if (c.firstDate <= matureCutoff) {
       row.matureNewCustomers += 1;
       if (c.returned) row.matureReturned += 1;
+    }
+    if (c.firstDate <= withinCutoff) {
+      row.withinNewCustomers += 1;
+      if (c.secondDate !== null && c.secondDate <= addDays(c.firstDate, withinDays)) row.withinReturned += 1;
     }
     map.set(source, row);
   }
@@ -337,6 +358,7 @@ export function computeRepeatRatesBySource(
       ...v,
       repeatRate: v.newCustomers > 0 ? v.returned / v.newCustomers : null,
       matureRepeatRate: v.matureNewCustomers > 0 ? v.matureReturned / v.matureNewCustomers : null,
+      withinRepeatRate: v.withinNewCustomers > 0 ? v.withinReturned / v.withinNewCustomers : null,
     }))
     .sort((a, b) => orderOf(a.source) - orderOf(b.source) || a.source.localeCompare(b.source));
 }

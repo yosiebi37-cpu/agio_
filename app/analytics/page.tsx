@@ -76,6 +76,7 @@ export default async function AnalyticsPage() {
       unknownLabel: UNKNOWN_ACQUISITION_SOURCE,
       hotpepperLabel: 'ホットペッパー',
       matureDays: 60,
+      withinDays: 90,
     },
   );
   const ageBrackets = aggregateAgeBrackets(

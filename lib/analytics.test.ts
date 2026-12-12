@@ -228,4 +228,26 @@ describe('computeRepeatRatesBySource', () => {
     );
     expect(rows).toEqual([expect.objectContaining({ source: '紹介', newCustomers: 1, returned: 1 })]);
   });
+
+  it('90日以内の再来率は、初回から90日以上たった人のうち90日以内に戻った人で数える', () => {
+    const rows = computeRepeatRatesBySource(
+      [
+        v('2026-06-01', 'A', 'a', 'new'), // 2回目まで 60日 → 90日以内
+        v('2026-07-31', 'A', 'a', 'existing'),
+        v('2026-06-01', 'B', 'b', 'new'), // 2回目まで 120日 → 戻ったが90日超え
+        v('2026-09-29', 'B', 'b', 'existing'),
+        v('2026-06-01', 'C', 'c', 'new'), // 戻っていない
+        v('2026-06-01', 'E', 'e', 'new'), // ちょうど90日目に来店 → 90日以内に含める
+        v('2026-08-30', 'E', 'e', 'existing'),
+        v('2026-09-01', 'D', 'd', 'new'), // 初回から55日しかたっていない → 対象外
+        v('2026-09-20', 'D', 'd', 'existing'),
+      ],
+      new Map([['a', '紹介'], ['b', '紹介'], ['c', '紹介'], ['d', '紹介'], ['e', '紹介']]),
+      { ...opts, withinDays: 90 },
+    );
+    expect(rows[0].withinNewCustomers).toBe(4);
+    expect(rows[0].withinReturned).toBe(2);
+    expect(rows[0].withinRepeatRate).toBe(0.5);
+    expect(rows[0].returned).toBe(4);
+  });
 });

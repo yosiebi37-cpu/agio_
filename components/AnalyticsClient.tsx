@@ -189,6 +189,22 @@ export default function AnalyticsClient({ monthlyCustomers, monthlyRetail, repea
     ? matureRepeatRows.reduce((s, r) => s + (r.repeatRate ?? 0), 0) / matureRepeatRows.length
     : null;
 
+  // 来店経路別の表の「合計」行（お店全体の数字）
+  const sourceTotal = sourceRepeatRates.reduce(
+    (t, r) => ({
+      newCustomers: t.newCustomers + r.newCustomers,
+      returned: t.returned + r.returned,
+      matureNewCustomers: t.matureNewCustomers + r.matureNewCustomers,
+      matureReturned: t.matureReturned + r.matureReturned,
+      withinNewCustomers: t.withinNewCustomers + r.withinNewCustomers,
+      withinReturned: t.withinReturned + r.withinReturned,
+    }),
+    { newCustomers: 0, returned: 0, matureNewCustomers: 0, matureReturned: 0, withinNewCustomers: 0, withinReturned: 0 },
+  );
+  const ratio = (a: number, b: number): number | null => (b > 0 ? a / b : null);
+  const fraction = (a: number, b: number) =>
+    b > 0 ? <span style={{ fontSize: 11, color: 'var(--ink-l)', marginLeft: 6 }}>（{a}/{b}人）</span> : null;
+
   const [nameMonth, setNameMonth] = useState<string>(() => newCustomerNames[newCustomerNames.length - 1]?.month ?? '');
   const selectedNames = newCustomerNames.find((r) => r.month === nameMonth)?.names ?? [];
 
@@ -264,6 +280,7 @@ export default function AnalyticsClient({ monthlyCustomers, monthlyRetail, repea
                 <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>来店経路別の新規客・再来率</div>
                 <div style={{ fontSize: 12, color: 'var(--ink-l)' }}>
                   これまでの新規客すべてが対象です。「2ヶ月以上たった方の再来率」は、初回来店から60日以上たった方だけで計算しています（日が浅い方を除いた、実態に近い数字）。
+                  「90日以内の再来率」は、初回来店から90日以上たった方のうち、90日以内にもう一度来店した方の割合です（美容室でよく使われる物差しで、目安は30%前後）。
                 </div>
               </div>
               {sourceRepeatRates.length === 0 ? (
@@ -277,6 +294,7 @@ export default function AnalyticsClient({ monthlyCustomers, monthlyRetail, repea
                       <th>うち再来店</th>
                       <th>再来率</th>
                       <th>2ヶ月以上たった方の再来率</th>
+                      <th>90日以内の再来率</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -288,14 +306,28 @@ export default function AnalyticsClient({ monthlyCustomers, monthlyRetail, repea
                         <td>{pct(r.repeatRate)}</td>
                         <td>
                           {pct(r.matureRepeatRate)}
-                          {r.matureNewCustomers > 0 && (
-                            <span style={{ fontSize: 11, color: 'var(--ink-l)', marginLeft: 6 }}>
-                              （{r.matureReturned}/{r.matureNewCustomers}人）
-                            </span>
-                          )}
+                          {fraction(r.matureReturned, r.matureNewCustomers)}
+                        </td>
+                        <td>
+                          {pct(r.withinRepeatRate)}
+                          {fraction(r.withinReturned, r.withinNewCustomers)}
                         </td>
                       </tr>
                     ))}
+                    <tr style={{ fontWeight: 600, borderTop: '2px solid var(--sand-d)' }}>
+                      <td>合計</td>
+                      <td>{sourceTotal.newCustomers}人</td>
+                      <td>{sourceTotal.returned}人</td>
+                      <td>{pct(ratio(sourceTotal.returned, sourceTotal.newCustomers))}</td>
+                      <td>
+                        {pct(ratio(sourceTotal.matureReturned, sourceTotal.matureNewCustomers))}
+                        {fraction(sourceTotal.matureReturned, sourceTotal.matureNewCustomers)}
+                      </td>
+                      <td>
+                        {pct(ratio(sourceTotal.withinReturned, sourceTotal.withinNewCustomers))}
+                        {fraction(sourceTotal.withinReturned, sourceTotal.withinNewCustomers)}
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               )}
