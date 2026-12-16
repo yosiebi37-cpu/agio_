@@ -376,3 +376,8 @@ SALES PAGE
 .ssr-total{font-weight:600;color:var(--ink);margin-left:auto}
 .ssr-pct{color:var(--accent);font-weight:500}
 .ssr-shop{color:#7B5EA7}
+/* LINE QR ボタン */
+.btn-line-qr{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:#06C755;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;transition:opacity .15s}
+.btn-line-qr:hover{opacity:0.85}
+.btn-line-qr:disabled{opacity:0.4;cursor:default}
+.btn-line-qr i{font-size:14px}

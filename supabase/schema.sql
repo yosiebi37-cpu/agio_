@@ -179,6 +179,13 @@ end $$;
 -- ---------------------------------------------------------------------------
 alter table bookings add column if not exists shop_amount int not null default 0;
 
+-- LINE連携フィールド
+alter table customers add column if not exists line_user_id text;
+alter table customers add column if not exists line_link_token text default gen_random_uuid()::text;
+
+-- 既存顧客にトークンがなければ付与
+update customers set line_link_token = gen_random_uuid()::text where line_link_token is null;
+
 -- ---------------------------------------------------------------------------
 -- Supabase Storage バケット設定
 --   ダッシュボード → Storage → New bucket で以下を作成してください：

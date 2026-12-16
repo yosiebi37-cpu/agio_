@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { TYPE_LABEL, TYPE_TAG_CLASS } from '@/lib/constants';
 import { yenK, formatDateLong } from '@/lib/format';
 import type { Customer, TreatmentRecord, ChemicalRecord } from '@/lib/types';
+import LineQRButton from './LineQRButton';
 
 type CustomerWithStaff = Customer & { staff?: { name: string } | null };
 type TreatmentWithStaff = TreatmentRecord & { staff?: { name: string } | null };
@@ -70,9 +71,18 @@ export default function KarteClient({ customer: c, treatments, chemicals }: Prop
               <div className="ki-icon" style={{ background: '#E8F0ED', color: '#2C4A3E' }}><i className="ti ti-calendar"></i></div>
               <div><div className="ki-label">最終来店</div><div className="ki-val">{c.last_visit_on ? formatDateLong(c.last_visit_on) : '—'}</div></div>
             </div>
-            <div className="ki-row" style={{ border: 'none' }}>
+            <div className="ki-row">
               <div className="ki-icon" style={{ background: 'var(--sand)', color: 'var(--ink-m)' }}><i className="ti ti-calendar-plus"></i></div>
               <div><div className="ki-label">次回予定</div><div className="ki-val">{c.next_target ?? '—'}</div></div>
+            </div>
+            <div className="ki-row" style={{ border: 'none' }}>
+              <div className="ki-icon" style={{ background: '#E8F8EE', color: '#06C755' }}><i className="ti ti-brand-line"></i></div>
+              <div>
+                <div className="ki-label">LINEリマインド</div>
+                <div style={{ marginTop: 4 }}>
+                  <LineQRButton customerId={c.id} />
+                </div>
+              </div>
             </div>
           </div>
         </div>

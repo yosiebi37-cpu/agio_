@@ -15,6 +15,7 @@ import {
 } from '@/lib/constants';
 import { hhmm, toMinutes, yenK, formatDateShort, toISODate } from '@/lib/format';
 import type { Staff, BookingWithStaff } from '@/lib/types';
+import LineQRButton from './LineQRButton';
 
 function textOn(bg: string): string {
   const c = bg.replace('#', '');
@@ -319,6 +320,18 @@ export default function BoardClient({ staff, bookings, date }: Props) {
                 <div className="drawer-icon" style={{ background: 'var(--sand)', color: 'var(--ink-m)' }}><i className="ti ti-note"></i></div>
                 <div><div className="drawer-label">メモ</div><div className="drawer-val">{selected.note || '—'}</div></div>
               </div>
+
+              {selected.customer_id && (
+                <div className="drawer-row" style={{ border: 'none', paddingTop: 0 }}>
+                  <div className="drawer-icon" style={{ background: '#E8F8EE', color: '#06C755' }}><i className="ti ti-brand-line"></i></div>
+                  <div>
+                    <div className="drawer-label">LINEリマインド</div>
+                    <div style={{ marginTop: 4 }}>
+                      <LineQRButton customerId={selected.customer_id} />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="drawer-actions">
               <button

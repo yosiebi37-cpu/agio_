@@ -38,6 +38,8 @@ export interface Customer {
   next_target: string | null;
   next_price: string | null;
   next_duration: string | null;
+  line_user_id: string | null;
+  line_link_token: string | null;
   created_at: string;
 }
 
