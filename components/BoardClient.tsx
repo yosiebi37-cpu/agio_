@@ -25,6 +25,7 @@ import type { Staff, BookingWithStaff, RetailSale } from '@/lib/types';
 import { findMatchingCustomer, type MatchCandidate } from '@/lib/customer-match';
 import { assignLanes } from '@/lib/board-layout';
 import SquarePaymentReview, { type PaymentReview } from './SquarePaymentReview';
+import LineLinkPanel from './LineLinkPanel';
 
 function textOn(bg: string): string {
   const c = bg.replace('#', '');
@@ -600,6 +601,16 @@ export default function BoardClient({ staff, bookings, date, closedLabel, capaci
                 <div><div className="drawer-label">メモ</div><div className="drawer-val">{selected.note || '—'}</div></div>
               </div>
             </div>
+            {selected.customer_id && (
+              <div style={{ padding: '0 20px' }}>
+                <LineLinkPanel
+                  bookingId={selected.id}
+                  customerId={selected.customer_id}
+                  bookingDate={date}
+                  status={selected.status}
+                />
+              </div>
+            )}
             <div className="drawer-actions">
               <button
                 className="daction daction-karte"

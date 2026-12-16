@@ -39,7 +39,8 @@ export default async function KartePage({
     );
   }
 
-  const [{ data: treatments }, { data: chemicals }, { data: staffData }, { data: photos }, { data: retailSales }, { data: allCustomers }] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10);
+  const [{ data: treatments }, { data: chemicals }, { data: staffData }, { data: photos }, { data: retailSales }, { data: allCustomers }, { data: nextBookings }] = await Promise.all([
     sb
       .from('treatment_records')
       .select('*, staff:staff_id(name)')
@@ -65,12 +66,23 @@ export default async function KartePage({
     sb
       .from('customers')
       .select('id,name,furigana,phone,customer_type,visit_count,last_visit_on,staff:assigned_staff_id(name)'),
+    // LINE連携QR用：次回予約（今日以降・未来店）
+    sb
+      .from('bookings')
+      .select('id,booking_date,status')
+      .eq('customer_id', id)
+      .gte('booking_date', today)
+      .in('status', ['reserved', 'confirmed'])
+      .order('booking_date')
+      .limit(1),
   ]);
 
   const duplicateCandidates = findDuplicateCandidates(
     customer as unknown as Customer,
     (allCustomers ?? []) as unknown as MergeCandidate[],
   );
+
+  const nextBooking = nextBookings?.[0] ?? null;
 
   return (
     <KarteClient
@@ -83,6 +95,9 @@ export default async function KartePage({
       duplicateCandidates={duplicateCandidates}
       defaultTreatmentDate={dateParam}
       defaultTreatmentTime={timeParam}
+      nextBookingId={nextBooking?.id}
+      nextBookingDate={nextBooking?.booking_date}
+      nextBookingStatus={nextBooking?.status}
     />
   );
 }

@@ -10,6 +10,7 @@ import EditTreatmentModal from './EditTreatmentModal';
 import NewChemicalModal from './NewChemicalModal';
 import KartePhotoTab from './KartePhotoTab';
 import MergeCustomerModal, { type MergeCandidate } from './MergeCustomerModal';
+import LineLinkPanel from './LineLinkPanel';
 import type { Customer, TreatmentRecord, ChemicalRecord, Staff, KartePhoto, RetailSale } from '@/lib/types';
 
 type CustomerWithStaff = Customer & { staff?: { name: string } | null };
@@ -25,11 +26,14 @@ interface Props {
   duplicateCandidates?: MergeCandidate[];
   defaultTreatmentDate?: string;
   defaultTreatmentTime?: string;
+  nextBookingId?: string;
+  nextBookingDate?: string;
+  nextBookingStatus?: string;
 }
 
 type Tab = 'hist' | 'drug' | 'photo' | 'next';
 
-export default function KarteClient({ customer: c, treatments, chemicals, staff, photos, retailSales, duplicateCandidates = [], defaultTreatmentDate, defaultTreatmentTime }: Props) {
+export default function KarteClient({ customer: c, treatments, chemicals, staff, photos, retailSales, duplicateCandidates = [], defaultTreatmentDate, defaultTreatmentTime, nextBookingId, nextBookingDate, nextBookingStatus }: Props) {
   const [tab, setTab] = useState<Tab>('hist');
   const [editOpen, setEditOpen] = useState(false);
   const [mergeOpen, setMergeOpen] = useState(false);
@@ -114,6 +118,16 @@ export default function KarteClient({ customer: c, treatments, chemicals, staff,
               <div className="ki-icon" style={{ background: 'var(--sand)', color: 'var(--ink-m)' }}><i className="ti ti-calendar-plus"></i></div>
               <div><div className="ki-label">次回予定</div><div className="ki-val">{c.next_target ?? '—'}</div></div>
             </div>
+            {nextBookingId && nextBookingDate && nextBookingStatus && (
+              <div style={{ padding: '0 16px' }}>
+                <LineLinkPanel
+                  bookingId={nextBookingId}
+                  customerId={c.id}
+                  bookingDate={nextBookingDate}
+                  status={nextBookingStatus}
+                />
+              </div>
+            )}
           </div>
         </div>
 
